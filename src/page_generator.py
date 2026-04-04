@@ -1,0 +1,33 @@
+import os
+from markdown_blocks import markdown_to_html_node, extract_title
+
+
+def generate_page(from_path, template_path, dest_path):
+    print(f"Generating page from {from_path} to {dest_path} using {template_path}")
+
+    if not os.path.exists(from_path):
+        raise Exception(f"Source file {from_path} does not exist")
+    if not os.path.exists(template_path):
+        raise Exception(f"Template file {template_path} does not exist")
+
+    with open(from_path, "r") as f:
+        markdown_content = f.read()
+
+    with open(template_path, "r") as f:
+        template_content = f.read()
+
+    node = markdown_to_html_node(markdown_content)
+    html_content = node.to_html()
+
+    title = extract_title(markdown_content)
+
+    full_html = template_content.replace("{{ Title }}", title).replace(
+        "{{ Content }}", html_content
+    )
+
+    dest_dir = os.path.dirname(dest_path)
+    if dest_dir != "" and not os.path.exists(dest_dir):
+        os.makedirs(dest_dir)
+
+    with open(dest_path, "w") as f:
+        f.write(full_html)
